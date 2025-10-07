@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useEffect } from "react";
 
 import { Navbar } from "../component/navbar";
 import { Home } from "../component/home.jsx";
@@ -6,10 +6,13 @@ import { Electronics } from "../component/electronics.jsx";
 import { useState, useReducer } from "react";
 import { CartPage } from "../component/cartPage.jsx";
 
+import axios from 'axios';
+
 export const CartContext = createContext({
   onAddingAnItemToCart: () => {},
   onRemovingAnItemFromCart: () => {},
   allCartItems: [],
+  electronicsProducts: []
 });
 
 export function CartContextProvider() {
@@ -19,7 +22,10 @@ export function CartContextProvider() {
   // });
 
   function reducerfn(CartState, action) {
+    console.log("action.type = ",action.type)
+    
     if(action.type === "handleCurrentDisplay"){
+      console.log("handleCurrentDisplay chalaaaa")
       return {
         ...CartState,
         currentDisplay: action.payload.CurrentDisplayValue,
@@ -92,11 +98,18 @@ export function CartContextProvider() {
           ...CartState,
           allCartItems: updatedAllCartItems,
         };
+    } else if(action.type === "gettingDataFromDatabase"){
+      console.log("gettingDataFromDatabase chalaaaa")
+      return{
+        ...CartState,
+        electronicsProducts : action.payload.productsArr
+      }
     }
   }
 
   const [CartState, dispatch] = useReducer(reducerfn, {
     allCartItems: [],
+    electronicsProducts: [],
     currentDisplay: "Home",
   });
   console.log("CartState = ", CartState);
@@ -104,6 +117,7 @@ export function CartContextProvider() {
   let content;
 
   function handleCurrentDisplay(CurrentDisplayValue) {
+    console.log("CurrentDisplayValue = ",CurrentDisplayValue);
     dispatch({
       type: "handleCurrentDisplay",
       payload : {
@@ -133,11 +147,51 @@ export function CartContextProvider() {
         id,
         quantity
       }
-    })
-    
+    }) 
   }
 
+                                            // Backend Operations 
+  // on pageRefresh/firstRender data backend se laarhe
+  // useEffect( ()=>{
+  //   console.log("UseEffect chlaaa")
+  //   axios.get(`http://localhost:4000/Electronics`)
+  //   .then(function(response){
+  //       console.log("response = ",response)
+  //       let productsArr = response.data;
+  //       dispatch({
+  //         type: "gettingDataFromDatabase",
+  //         payload: {
+  //           productsArr
+  //         },
+  //       });
+  //   })
+  //   .catch(function(error){
+  //     console.log("error = ",error)
+  //   })   
+  // },[])
+
+  function gettingDataFromDatabase(dataOfWhat){
+    console.log("dataOfWhat = ",dataOfWhat)
+    axios.get(`http://localhost:4000/Electronics`)
+    .then(function(response){
+        console.log("response = ",response)
+        let productsArr = response.data;
+        dispatch({
+          type: "gettingDataFromDatabase",
+          payload: {
+            productsArr
+          },
+        });
+    })
+    .catch(function(error){
+      console.log("error = ",error)
+    })   
+  }
+
+
+
   if (CartState.currentDisplay === "Electronics") {
+    console.log("sbse last me chlaaa")
     content = <Electronics></Electronics>;
   } else if (CartState.currentDisplay === "Home") {
     content = <Home></Home>;
@@ -152,11 +206,13 @@ export function CartContextProvider() {
           onAddingAnItemToCart: handleOnAddingAnItemToCart,
           onRemovingAnItemFromCart: handleOnRemovingAnItemFromCart,
           allCartItems: CartState.allCartItems,
+          electronicsProducts: CartState.electronicsProducts
         }}
       >
         <Navbar
           currentDisplay={handleCurrentDisplay}
           allCartItems={CartState.allCartItems}
+          gettingDataFromDatabase={gettingDataFromDatabase}
         ></Navbar>
         {content}
       </CartContext>

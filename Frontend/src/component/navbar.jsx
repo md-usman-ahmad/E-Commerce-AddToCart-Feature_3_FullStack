@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./atc.css";
 
-export function Navbar({ currentDisplay, allCartItems }) {
+export function Navbar({ currentDisplay, allCartItems , gettingDataFromDatabase}) {
   const [activeLink, setActiveLink] = useState("Home");
   let cartCount = 0;
   console.log( "cartCount = ",cartCount);
@@ -40,12 +40,14 @@ export function Navbar({ currentDisplay, allCartItems }) {
                   onClick={() => {
                     currentDisplay("Electronics");
                     setActiveLink("Electronics")
+                    gettingDataFromDatabase("Electronics");
                   }}
                   className={`cursor-pointer font-medium ${activeLink === "Electronics" ? "text-blue-600" : "text-gray-700 hover:text-blue-600" }`}
                 >
                   Electronics
                 </a>
               </nav>
+
               <div className="flex items-center space-x-4">
                 <button className="text-gray-700 hover:text-blue-600 relative" onClick={() => {
                     currentDisplay("CartPage");
@@ -74,6 +76,7 @@ export function Navbar({ currentDisplay, allCartItems }) {
                   </span>
                 </button>
               </div>
+
             </div>
           </div>
         </header>
