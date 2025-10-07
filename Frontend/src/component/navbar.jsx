@@ -46,6 +46,15 @@ export function Navbar({ currentDisplay, allCartItems , gettingDataFromDatabase}
                 >
                   Electronics
                 </a>
+                <a
+                  onClick={() => {
+                    currentDisplay("Add Products");
+                    setActiveLink("Add Products")
+                  }}
+                  className={`cursor-pointer font-medium ${activeLink === "Add Products" ? "text-blue-600" : "text-gray-700 hover:text-blue-600" }`}
+                >
+                  Add Products
+                </a>
               </nav>
 
               <div className="flex items-center space-x-4">

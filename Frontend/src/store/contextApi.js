@@ -7,6 +7,7 @@ import { useState, useReducer } from "react";
 import { CartPage } from "../component/cartPage.jsx";
 
 import axios from 'axios';
+import { AddProduct } from "../component/addProduct.jsx";
 
 export const CartContext = createContext({
   onAddingAnItemToCart: () => {},
@@ -197,6 +198,8 @@ export function CartContextProvider() {
     content = <Home></Home>;
   } else if (CartState.currentDisplay === "CartPage") {
     content = <CartPage allCartItems={CartState.allCartItems}></CartPage>;
+  } else if (CartState.currentDisplay === "Add Products") {
+    content = <AddProduct></AddProduct>;
   }
 
   return (
